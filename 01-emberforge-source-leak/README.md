@@ -6,6 +6,8 @@ A game development studio. One employee opens a file. Three and a quarter hours
 later the attacker owns the entire company and the source code is on a consumer
 cloud drive.
 
+This was my first hunt, and I started it knowing no KQL at all.
+
 ---
 
 ## The brief
@@ -16,10 +18,10 @@ cloud drive.
 | **Telemetry** | A single custom Sentinel table carrying Sysmon, Windows Security and System event logs |
 | **Scope** | Three machines — a workstation, a file server, a domain controller |
 | **Window** | The night of 30–31 January 2026 |
-| **Asked for** | Reconstruct the full intrusion: initial access, escalation, credential theft, lateral movement, exfiltration, persistence, and the remediation that follows |
+| **What I had to find** | The full intrusion: initial access, escalation, credential theft, lateral movement, exfiltration, persistence, and the remediation that follows |
 
-Everything lived in one table. Many of the useful fields existed only inside a raw
-event-XML column and had to be pulled out with `extract()`.
+Everything lived in one table, and many of the fields I needed existed only inside
+a raw event-XML column that had to be pulled apart with `extract()`.
 
 ---
 
@@ -33,13 +35,13 @@ downloaded and installed a tool to extract it. About a minute of deliberate
 effort. She was not clicking carelessly; **she wanted the contents enough to
 install software to get at them.** Whoever chose that lure knew her role.
 
-Inside was a **disc image**. Double-clicking one makes Windows behave as though
-you inserted a CD.
+Inside was a **disc image**. Double-clicking one makes Windows behave as though a
+CD had been inserted.
 
 That detail is the whole trick. Windows attaches an invisible *"this came from the
-internet"* label to downloads — it is why you sometimes get *"are you sure you
-want to run this?"*. **That label does not survive into a mounted disc image.** By
-the time the contents appeared, Windows had forgotten where they came from. No
+internet"* label to downloads — it is the reason we sometimes get *"are you sure
+you want to run this?"*. **That label does not survive into a mounted disc image.**
+By the time the contents appeared, Windows had forgotten where they came from. No
 warning, no prompt.
 
 She double-clicked what she believed was a document. What ran was **a program**,
@@ -65,7 +67,7 @@ privileges at all — they had already identified the end goal.
 Then the important part, and it is subtler than it sounds. Laura was a **local
 administrator of her own machine** — completely normal, so people can install a
 printer without raising a ticket. Windows just does not *use* those rights by
-default; they sit dormant until you approve a prompt.
+default; they sit dormant until someone approves a prompt.
 
 **So the attacker did not need to gain administrator rights. They needed to use
 Laura's without the prompt appearing** — because an unexplained pop-up at 21:40 is
@@ -124,22 +126,22 @@ out.
 
 The log clearing did not work. Clearing logs generates its own event, a separate
 logging system kept recording, and the logs had already been forwarded off the
-machines. **You cannot recall what has already left.**
+machines. **Nothing can recall what has already left.**
 
 ---
 
-## How the flags were found
+## How I found the flags
 
-**Everything started with verifying the environment, and six assumptions were
-wrong before a single attacker artifact was found.** The table name in the
-documentation did not exist. The portal's time picker filtered on the wrong
-column. The event-time column was wrong twice. The event-code column held a serial
-number, not an event code.
+**I started by verifying the environment, and six of my assumptions were wrong
+before I found a single attacker artifact.** The table name in the documentation
+did not exist. The portal's time picker filtered on the wrong column. I picked the
+wrong event-time column twice. And the column I took for the event code held a
+serial number instead.
 
-The single most expensive mistake, made **three separate times**, was a time
+My most expensive mistake, which I made **three separate times**, was a time
 filter that silently deleted whole categories of data:
 
-| Filter | Silently hid |
+| What I filtered on | What it silently hid |
 |---|---|
 | The Sysmon time column alone | Every Windows Security event — all logons, account changes, tickets |
 | The Security time column alone | Every Sysmon event — all processes, file writes, DNS |
@@ -147,53 +149,52 @@ filter that silently deleted whole categories of data:
 
 Each failure is invisible: converting an empty value to a date produces nothing,
 and *"nothing is between these two dates"* is false, so rows vanish **with no
-error**. Hours were lost to a confident, repeated, wrong conclusion that certain
+error**. I lost hours to a confident, repeated, wrong conclusion that certain
 events "did not exist in this dataset".
 
-The fix became a fixed habit: **normalise every source's time column into one
-field, then verify that the total row count equals the count of rows that
+That became a fixed habit afterwards: **normalise every source's time column into
+one field, then verify that the total row count equals the count of rows that
 successfully got a time — for every channel.**
 
 The rest of the hunt ran on five moves.
 
-**Subtract noise by path, with a stated reason.** 18,250 events became readable by
+**Subtract noise by path, with a stated reason.** I made 18,250 events readable by
 removing one host at a time, then one event type, then the log-forwarding agent,
-then system accounts, then the browser's process swarm — roughly 20 events left,
-answer visible by eye. Exclusions were always by **full path**, never by name, so
-a malicious binary with a familiar name elsewhere would not be hidden too.
+then system accounts, then the browser's process swarm — about 20 events left, and
+the answer visible by eye. I always excluded by **full path**, never by name, so a
+malicious binary with a familiar name somewhere else would not be hidden too.
 
-**Judge by parent and children, never by name.** This decided more questions than
-anything else. The same Windows binary appeared twice five minutes apart — one
-benign, one the implant. A system process with nineteen children was normal; a
+**Judge by parent and children, never by name.** This decided more questions for
+me than anything else. The same Windows binary appeared twice five minutes apart —
+one benign, one the implant. A system process with nineteen children was normal; a
 different one with seventeen command prompts was the intrusion.
 
 **Ask what a process actually did, rather than guessing what it might have done.**
-Filtering on a specific process ID returns the operator's real keystrokes in
-order, including commands you would never have thought to search for. Running the
-same pivot against the malware's filename exposed the escalation, the persistence,
-the injection, the exfiltration tool and the domain controller access in a single
-result.
+Filtering on a specific process ID gave me the operator's real keystrokes in order,
+including commands I would never have thought to search for. Running the same pivot
+against the malware's filename exposed the escalation, the persistence, the
+injection, the exfiltration tool and the domain controller access in one result.
 
 **Stack count, rarest first.** Sorting by frequency ascending surfaces the things
 that happened once — which is where intrusions live.
 
-**Name the field that would disprove your conclusion, then go and look at it.**
-Four questions in this hunt were *"is this real or is this noise"*, and every one
-was decided this way rather than by how plausible the story sounded.
+**Name the field that would disprove the conclusion, then go and look at it.** Four
+questions here were *"is this real or is this noise"*, and I got every one right by
+doing that rather than by judging how plausible the story sounded.
 
 ### What went wrong
 
-| Mistake | Cost |
+| My mistake | What it cost |
 |---|---|
 | Trusted the documented table name | Wasted setup time; the documentation described a different dataset |
-| Time filter silently hid entire log sources, three times | Hours, plus a confidently wrong conclusion repeated for most of a session |
+| Let a time filter silently hide entire log sources, three times | Hours, plus a confidently wrong conclusion I repeated for most of a session |
 | Assumed a column held what its name implied | Several queries run against a serial number |
-| Narrowed the time window around where activity *seemed* to be | Twice hid the answer; both times the real event was 30–45 minutes earlier |
-| Filtered on an assumed mechanism | The technique had multiple variants; filtering for one made the other invisible |
+| Narrowed the time window around where the activity *seemed* to be | Twice hid the answer; both times the real event was 30–45 minutes earlier |
+| Filtered on an assumed mechanism | The technique had multiple variants, and filtering for one made the other invisible |
 
-**The recurring theme: every expensive mistake was a `where` clause encoding an
-assumption.** Not a hard query, not a missing skill — a filter that quietly
-excluded the answer.
+**The theme running through all of it: every expensive mistake I made was a `where`
+clause encoding an assumption.** Not a hard query, not a missing skill — a filter
+that quietly excluded the answer.
 
 ---
 
@@ -212,8 +213,8 @@ credentials live. Everything after that point depends on it. Had the user been a
 standard user, the escalation trick would have done *nothing*, and the intrusion
 very likely stops at one workstation.
 
-**Persistence was deliberately spread across hosts.** Cleaning the machine you
-found it on leaves the others. Enumerate every host before remediating any host.
+**Persistence was deliberately spread across hosts.** Cleaning the machine it was
+found on leaves the others. Enumerate every host before remediating any host.
 
 **And the human point: the employee did nothing careless.** She received something
 that looked exactly like her job and worked hard to open it. Blaming her would be
