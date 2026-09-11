@@ -6,7 +6,7 @@ A game development studio. One employee opens a file. Three and a quarter hours
 later the attacker owns the entire company and the source code is on a consumer
 cloud drive.
 
-This was my first hunt, and I started it knowing no KQL at all.
+First hunt in the series, started with no prior KQL.
 
 ---
 
@@ -18,9 +18,9 @@ This was my first hunt, and I started it knowing no KQL at all.
 | **Telemetry** | A single custom Sentinel table carrying Sysmon, Windows Security and System event logs |
 | **Scope** | Three machines — a workstation, a file server, a domain controller |
 | **Window** | The night of 30–31 January 2026 |
-| **What I had to find** | The full intrusion: initial access, escalation, credential theft, lateral movement, exfiltration, persistence, and the remediation that follows |
+| **To be found** | The full intrusion: initial access, escalation, credential theft, lateral movement, exfiltration, persistence, and the remediation that follows |
 
-Everything lived in one table, and many of the fields I needed existed only inside
+Everything lived in one table, and many of the necessary fields existed only inside
 a raw event-XML column that had to be pulled apart with `extract()`.
 
 ---
@@ -39,8 +39,8 @@ Inside was a **disc image**. Double-clicking one makes Windows behave as though 
 CD had been inserted.
 
 That detail is the whole trick. Windows attaches an invisible *"this came from the
-internet"* label to downloads — it is the reason we sometimes get *"are you sure
-you want to run this?"*. **That label does not survive into a mounted disc image.**
+internet"* label to downloads — the reason the *"are you sure you want to run
+this?"* prompt appears. **That label does not survive into a mounted disc image.**
 By the time the contents appeared, Windows had forgotten where they came from. No
 warning, no prompt.
 
@@ -62,7 +62,7 @@ glancing at the logs sees "cdn-something" and moves on.
 **Sixty-eight seconds of questions followed.** What is this computer called? What
 network is it on? Who else is in this company? **Who are the administrators? Where
 does the domain controller live?** Eight minutes in — before having any special
-privileges at all — they had already identified the end goal.
+privileges at all — the end goal had already been identified.
 
 Then the important part, and it is subtler than it sounds. Laura was a **local
 administrator of her own machine** — completely normal, so people can install a
@@ -130,18 +130,18 @@ machines. **Nothing can recall what has already left.**
 
 ---
 
-## How I found the flags
+## How the flags were found
 
-**I started by verifying the environment, and six of my assumptions were wrong
-before I found a single attacker artifact.** The table name in the documentation
-did not exist. The portal's time picker filtered on the wrong column. I picked the
-wrong event-time column twice. And the column I took for the event code held a
-serial number instead.
+**The environment was verified first, and six assumptions proved wrong before a
+single attacker artifact turned up.** The table name in the documentation did not
+exist. The portal's time picker filtered on the wrong column. The event-time column
+was wrong twice. And the column that looked like the event code held a serial
+number instead.
 
-My most expensive mistake, which I made **three separate times**, was a time
-filter that silently deleted whole categories of data:
+The most expensive mistake, repeated **three separate times**, was a time filter
+that silently deleted whole categories of data:
 
-| What I filtered on | What it silently hid |
+| Filter used | What it silently hid |
 |---|---|
 | The Sysmon time column alone | Every Windows Security event — all logons, account changes, tickets |
 | The Security time column alone | Every Sysmon event — all processes, file writes, DNS |
@@ -149,7 +149,7 @@ filter that silently deleted whole categories of data:
 
 Each failure is invisible: converting an empty value to a date produces nothing,
 and *"nothing is between these two dates"* is false, so rows vanish **with no
-error**. I lost hours to a confident, repeated, wrong conclusion that certain
+error**. Hours were lost to a confident, repeated, wrong conclusion that certain
 events "did not exist in this dataset".
 
 That became a fixed habit afterwards: **normalise every source's time column into
@@ -158,20 +158,21 @@ successfully got a time — for every channel.**
 
 The rest of the hunt ran on five moves.
 
-**Subtract noise by path, with a stated reason.** I made 18,250 events readable by
+**Subtract noise by path, with a stated reason.** 18,250 events became readable by
 removing one host at a time, then one event type, then the log-forwarding agent,
 then system accounts, then the browser's process swarm — about 20 events left, and
-the answer visible by eye. I always excluded by **full path**, never by name, so a
-malicious binary with a familiar name somewhere else would not be hidden too.
+the answer visible by eye. Exclusions were always by **full path**, never by name,
+so a malicious binary carrying a familiar name somewhere else would not be hidden
+too.
 
-**Judge by parent and children, never by name.** This decided more questions for
-me than anything else. The same Windows binary appeared twice five minutes apart —
-one benign, one the implant. A system process with nineteen children was normal; a
+**Judge by parent and children, never by name.** This decided more questions than
+anything else. The same Windows binary appeared twice five minutes apart — one
+benign, one the implant. A system process with nineteen children was normal; a
 different one with seventeen command prompts was the intrusion.
 
 **Ask what a process actually did, rather than guessing what it might have done.**
-Filtering on a specific process ID gave me the operator's real keystrokes in order,
-including commands I would never have thought to search for. Running the same pivot
+Filtering on a specific process ID returns the operator's real keystrokes in order,
+including commands nobody would have thought to search for. The same pivot run
 against the malware's filename exposed the escalation, the persistence, the
 injection, the exfiltration tool and the domain controller access in one result.
 
@@ -179,22 +180,22 @@ injection, the exfiltration tool and the domain controller access in one result.
 that happened once — which is where intrusions live.
 
 **Name the field that would disprove the conclusion, then go and look at it.** Four
-questions here were *"is this real or is this noise"*, and I got every one right by
-doing that rather than by judging how plausible the story sounded.
+questions here were *"is this real or is this noise"*, and all four were answered
+correctly that way rather than by judging how plausible the story sounded.
 
 ### What went wrong
 
-| My mistake | What it cost |
+| Mistake | Cost |
 |---|---|
-| Trusted the documented table name | Wasted setup time; the documentation described a different dataset |
-| Let a time filter silently hide entire log sources, three times | Hours, plus a confidently wrong conclusion I repeated for most of a session |
-| Assumed a column held what its name implied | Several queries run against a serial number |
-| Narrowed the time window around where the activity *seemed* to be | Twice hid the answer; both times the real event was 30–45 minutes earlier |
-| Filtered on an assumed mechanism | The technique had multiple variants, and filtering for one made the other invisible |
+| Trusting the documented table name | Wasted setup time; the documentation described a different dataset |
+| A time filter silently hiding entire log sources, three times | Hours, plus a confidently wrong conclusion repeated for most of a session |
+| Assuming a column held what its name implied | Several queries run against a serial number |
+| Narrowing the time window around where activity *seemed* to be | Twice hid the answer; both times the real event was 30–45 minutes earlier |
+| Filtering on an assumed mechanism | The technique had multiple variants, and filtering for one made the other invisible |
 
-**The theme running through all of it: every expensive mistake I made was a `where`
-clause encoding an assumption.** Not a hard query, not a missing skill — a filter
-that quietly excluded the answer.
+**The theme running through all of it: every expensive mistake was a `where` clause
+encoding an assumption.** Not a hard query, not a missing skill — a filter that
+quietly excluded the answer.
 
 ---
 
@@ -210,8 +211,8 @@ tool to steal the data.
 **Local administrator is the hinge.** Not because it grants power over other
 machines — it grants none — but because it allows reading the memory where
 credentials live. Everything after that point depends on it. Had the user been a
-standard user, the escalation trick would have done *nothing*, and the intrusion
-very likely stops at one workstation.
+standard user, the escalation trick would have achieved *nothing*, and the
+intrusion very likely stops at one workstation.
 
 **Persistence was deliberately spread across hosts.** Cleaning the machine it was
 found on leaves the others. Enumerate every host before remediating any host.
