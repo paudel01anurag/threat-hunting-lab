@@ -1,35 +1,25 @@
 # Threat Hunting Lab
 
-Write-ups from practice threat hunts on the
-[LogN Pacific Cyber Range](https://hunt.lognpacific.com) — a CTF-style platform
-where each hunt provides a real Microsoft Sentinel workspace full of realistic
-telemetry, and the intrusion has to be reconstructed from the logs alone.
+Practice threat hunts from the [LogN Pacific Cyber Range](https://hunt.lognpacific.com).
+Each one is a live Microsoft Sentinel workspace full of realistic telemetry plus a
+question. The rest is log analysis.
 
-All of it is done in **KQL** against **Microsoft Sentinel** and **Microsoft
-Defender for Endpoint** tables. No pre-built dashboards, no alerts to follow —
-just raw telemetry and a question.
+Everything here is KQL against Sentinel and Microsoft Defender for Endpoint tables.
+No dashboards, no alerts to follow, no starting point except whatever the brief
+gives away.
 
-Each hunt is documented in four parts:
-
-1. **The brief** — what was given, what was in scope, what had to be found
-2. **What happened** — the intrusion in plain English, no jargon
-3. **How the flags were found** — the investigative process, including the wrong
-   turns
-4. **Takeaways** — what carries into the next hunt, and into real work
+Each hunt gets written up in four parts: the brief, what actually happened in plain
+English, how the flags were found, and what was worth keeping.
 
 ---
 
-## ⚠ No answers here, deliberately
+## No answers here
 
-These hunts are **live**, and the platform's rules of engagement are explicit:
-*"Work independently. Do not share answers."*
+The hunts are still live and the rules say not to share answers, so these are
+write-ups of method rather than solutions. Nothing here will spoil a hunt for
+anyone working through it.
 
-So these write-ups contain **methodology, reasoning and queries — and no flag
-values.** Nothing here will spoil the hunts for anyone else working through them.
-The method is the part worth recording anyway.
-
-All hostnames, addresses and domains referred to are **simulated lab
-infrastructure**, not real systems.
+Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 
 ---
 
@@ -41,42 +31,40 @@ infrastructure**, not real systems.
 | 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 | 2,335 |
 | 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 | 2,490 |
 
-Three deliberately different disciplines: **endpoint malware**, **cloud identity
-fraud**, and **externally-facing compromise**. The tables, the techniques and the
-instincts each one requires are almost entirely different.
+Endpoint malware, cloud identity fraud, and an externally-facing compromise. Almost
+nothing transfers between them at the table level — different products, different
+schemas, different questions. The habits transfer.
 
 ---
 
-## Recurring lessons
+## What kept proving useful
 
-The answers were never the valuable part. What survived across all three hunts is
-a short list of habits that keep proving correct.
+A `project` or `summarize` can only ask for fields you'd have to already know
+about, which on an unfamiliar table makes it a filter on your own blind spots.
+Expanding one raw row and reading everything in it has been worth more than any
+clever query — in one case it answered the flag and turned up six other findings
+sitting in columns nobody had thought to look at.
 
-**Expand a raw row before writing a query against an unfamiliar table.** A
-`project` or `summarize` can only request fields already known to exist, which
-makes it a filter on the analyst's own ignorance. Expanding one full row has
-repeatedly produced half a dozen findings from a single question.
+The most dangerous result in hunting isn't an error, it's zero rows. An error says
+the query is wrong. An empty table looks like an answer. That happened twice across
+these hunts, both times hiding roughly half the relevant data behind a filter that
+seemed perfectly sensible, and both times it was caught the same way: run it again
+without the filter and see what changes.
 
-**"Query ran, zero results" is the most dangerous outcome in hunting.** An error
-signals a mistake. An empty result looks like an answer. Twice this hid entire
-halves of a dataset behind a filter that seemed perfectly reasonable, and both
-times it was caught only by running the query *without* the filter and comparing.
+Clocks are a recurring trap. `TimeGenerated` is ingestion time. The real event time
+sits in a differently-named column depending on which product wrote the row, and
+those two were 35 minutes apart in one workspace and identical to the microsecond
+in another. Worth checking per table rather than assuming.
 
-**Check the clock on every table.** `TimeGenerated` is ingestion time. Real event
-time lives in a differently-named column per product — and in one workspace the
-two were 35 minutes apart while in another they matched to the microsecond.
+Names are unreliable in general. The same binary was routine maintenance one minute
+and an intrusion five minutes later — the parent process and the child processes
+decided it, not the filename. A file that renames itself three times is still one
+file, and its hash follows it through every rename and across the file, process and
+network tables.
 
-**Judge by parent and children, never by name.** The same binary was routine
-maintenance in one instance and an intrusion in the next. Volume and privilege
-decide nothing.
+Absence counts as evidence, but only the kind that's been checked. Proving that
+legitimate activity really was legitimate turned out to be a genuine finding in two
+hunts. Assuming something was absent without looking cost hours in a third.
 
-**Names lie, hashes do not.** A file that renames itself three times is still one
-file. Hunting by filename loses it at the first rename; hunting by hash follows it
-across file, process and network telemetry.
-
-**Verified absence is evidence. Assumed absence is a mistake.** Proving that
-legitimate activity really was legitimate turned out to be a finding in two
-separate hunts — and in one of them, an assumed absence cost hours.
-
-**Almost every wasted attempt came from adding a filter the question never asked
-for.** Extra rigour is not free. It can be as wrong as too little.
+And the one that comes up most often: nearly every wasted attempt came from adding
+a filter the question never asked for. Extra rigour isn't free.
