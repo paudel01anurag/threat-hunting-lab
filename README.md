@@ -1,12 +1,13 @@
 # Threat Hunting Lab
 
-Practice threat hunts from the [LogN Pacific Cyber Range](https://hunt.lognpacific.com).
-Each one is a live Microsoft Sentinel workspace full of realistic telemetry plus a
-question. The rest is log analysis.
+Threat hunts from the [LogN Pacific Cyber Range](https://hunt.lognpacific.com) and
+the Cyber Range community hunts. Each one is a live Microsoft Sentinel workspace
+full of realistic telemetry plus a question. The rest is log analysis.
 
-Everything here is KQL against Sentinel and Microsoft Defender for Endpoint tables.
-No dashboards, no alerts to follow, no starting point except whatever the brief
-gives away.
+Everything here is KQL, against Microsoft Defender for Endpoint tables, custom
+Linux and cloud tables, and in the most recent hunt an LLM agent's own reasoning
+log. No dashboards, no alerts to follow, no starting point except whatever the
+brief gives away.
 
 Each hunt gets written up in four parts: the brief, what actually happened in plain
 English, how the flags were found, and what was worth keeping.
@@ -30,10 +31,12 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 01 | [EmberForge: Source Leak](01-emberforge-source-leak/) | Phishing → domain compromise → source code theft | 40 | 4,475 |
 | 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 | 2,335 |
 | 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 | 2,490 |
+| 04 | [Flowforge: Seventeen Minutes](04-flowforge/) | Unauthenticated endpoint → credential theft → ransomware, run by an AI agent | 25 | 2,425 |
 
-Endpoint malware, cloud identity fraud, and an externally-facing compromise. Almost
-nothing transfers between them at the table level — different products, different
-schemas, different questions. The habits transfer.
+Endpoint malware, cloud identity fraud, an externally-facing compromise, and an
+intrusion where the operator was a machine. Almost nothing transfers between them
+at the table level — different products, different schemas, different questions.
+The habits transfer.
 
 ---
 
@@ -68,3 +71,11 @@ hunts. Assuming something was absent without looking cost hours in a third.
 
 And the one that comes up most often: nearly every wasted attempt came from adding
 a filter the question never asked for. Extra rigour isn't free.
+
+The newest habit, from the hunt where the attacker was an agent rather than a
+person: pick the table by asking which program would have written the thing down,
+rather than by scanning the schema for a field that sounds right. A URL is written
+by the web application. A login to a storage service is written by that service,
+because it keeps its own user list and never touches the operating system's. A
+decision is written only by whatever made it. That question survives moving to a
+product nobody has seen before, which the field names don't.
