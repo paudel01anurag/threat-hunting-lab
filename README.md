@@ -32,11 +32,12 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 | 2,335 |
 | 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 | 2,490 |
 | 04 | [Flowforge: Seventeen Minutes](04-flowforge/) | Unauthenticated endpoint → credential theft → ransomware, run by an AI agent | 25 | 2,425 |
+| 05 | [TideGlass: Fifty-Two Minutes](05-tideglass/) | Notebook RCE → cloud metadata theft → bastion pivot → database exfiltration | 28 | 3,100 |
 
-Endpoint malware, cloud identity fraud, an externally-facing compromise, and an
-intrusion where the operator was a machine. Almost nothing transfers between them
-at the table level — different products, different schemas, different questions.
-The habits transfer.
+Endpoint malware, cloud identity fraud, an externally-facing compromise, and two
+intrusions where the operator was a machine rather than a person. Almost nothing
+transfers between them at the table level — different products, different schemas,
+different questions. The habits transfer.
 
 ---
 
@@ -79,3 +80,11 @@ by the web application. A login to a storage service is written by that service,
 because it keeps its own user list and never touches the operating system's. A
 decision is written only by whatever made it. That question survives moving to a
 product nobody has seen before, which the field names don't.
+
+Related, and learned the hard way across two hunts: there's no field that's
+reliably the useful one for telling an intrusion apart from the noise around it.
+In one question a process name was worthless and its parent decided everything; in
+the next question on the same host, the process name was the answer. It depends
+entirely on what the surrounding noise happens to be made of, so the baseline has
+to be built first and the discriminator chosen from it. Carrying an answer forward
+from the previous question is the trap.
