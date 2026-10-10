@@ -33,11 +33,14 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 | 2,490 |
 | 04 | [Flowforge: Seventeen Minutes](04-flowforge/) | Unauthenticated endpoint → credential theft → ransomware, run by an AI agent | 25 | 2,425 |
 | 05 | [TideGlass: Fifty-Two Minutes](05-tideglass/) | Notebook RCE → cloud metadata theft → bastion pivot → database exfiltration | 28 | 3,100 |
+| 06 | [Meridian: The Gap in the Sweep](06-meridian/) | Web-app exploit → credential reuse → root → persistence the defence stack saw but never removed | 20 | 1,675 |
+| 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 | 4,190 |
 
-Endpoint malware, cloud identity fraud, an externally-facing compromise, and two
-intrusions where the operator was a machine rather than a person. Almost nothing
-transfers between them at the table level — different products, different schemas,
-different questions. The habits transfer.
+Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
+the whole time by its own automated defence stack, two intrusions run by a machine
+rather than a person, and a ransomware crew that took an entire Windows domain
+overnight. Almost nothing transfers between them at the table level — different
+products, different schemas, different questions. The habits transfer.
 
 ---
 
@@ -88,3 +91,18 @@ the next question on the same host, the process name was the answer. It depends
 entirely on what the surrounding noise happens to be made of, so the baseline has
 to be built first and the discriminator chosen from it. Carrying an answer forward
 from the previous question is the trap.
+
+Newer, and the single most useful habit from the two most recent hunts: a command
+running is not the same as a command succeeding. A privilege-escalation trick ran
+twice and worked once; four different attempts to grant an account domain-admin
+rights produced only two actual changes. The command history shows all of it and
+proves none of it — the only reliable proof is the separate audit event the system
+writes when a change takes effect. Judge an action by the record of its effect, not
+by the record of the attempt, or you report the wrong moment by the wrong method.
+
+And the gap that defined those two cases wasn't in detection at all. In one, an
+automated defence stack named a root implant as non-baseline in every sweep and
+never removed it, because it had a detection for the category and no remediation. In
+the other, five alerts fired across one night and every one was dismissed. Detection
+coverage and response coverage are different sets, and a finding that is logged,
+repeated and never actioned is indistinguishable from one that was never caught.
