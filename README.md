@@ -35,11 +35,13 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 05 | [TideGlass: Fifty-Two Minutes](05-tideglass/) | Notebook RCE → cloud metadata theft → bastion pivot → database exfiltration | 28 | 3,100 |
 | 06 | [Meridian: The Gap in the Sweep](06-meridian/) | Web-app exploit → credential reuse → root → persistence the defence stack saw but never removed | 20 | 1,675 |
 | 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 | 4,190 |
+| 08 | [Silent Corridor: Nothing Was Wrong](08-silent-corridor/) | Proactive hunt, no alerts → stolen VPN login → domain-admin theft → directory database and defence IP exfiltrated by a malware-free, reset-proof intruder | 28 | 3,400 |
 
 Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
 the whole time by its own automated defence stack, two intrusions run by a machine
-rather than a person, and a ransomware crew that took an entire Windows domain
-overnight. Almost nothing transfers between them at the table level — different
+rather than a person, a ransomware crew that took an entire Windows domain overnight,
+and a state-sponsored actor found only by a proactive hunt because it tripped no
+alert at all. Almost nothing transfers between them at the table level — different
 products, different schemas, different questions. The habits transfer.
 
 ---
@@ -106,3 +108,15 @@ never removed it, because it had a detection for the category and no remediation
 the other, five alerts fired across one night and every one was dismissed. Detection
 coverage and response coverage are different sets, and a finding that is logged,
 repeated and never actioned is indistinguishable from one that was never caught.
+
+The most recent hunt added two more. The first: the window a brief names is the
+framing of the incident, not the boundary of the data. The earliest footprint there
+sat a full day before the stated start, invisible to any query lower-bounded to it,
+and found only by asking where the data actually begins before building the timeline
+on top of it. The second is the one worth carrying furthest. An attacker who clears
+the log they know about is defeated by the one they don't: the whole reconstruction
+survived a thorough log wipe on every host because the same activity was recorded by
+a second, independent source in a different channel and forwarded off the host before
+the wipe. Recording the same thing in two places isn't redundancy, it's the game —
+and it is also why, against an operator who brings no malware and trips no alert,
+discovery is a separate budget from detection, and the one that actually pays.
