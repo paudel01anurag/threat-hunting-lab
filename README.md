@@ -5,9 +5,10 @@ the Cyber Range community hunts. Each one is a live Microsoft Sentinel workspace
 full of realistic telemetry plus a question. The rest is log analysis.
 
 Everything here is KQL, against Microsoft Defender for Endpoint tables, custom
-Linux and cloud tables, and in the most recent hunt an LLM agent's own reasoning
-log. No dashboards, no alerts to follow, no starting point except whatever the
-brief gives away.
+Linux and cloud tables, an LLM agent's own reasoning log, and most recently the
+interaction audit of an AI assistant an attacker turned against its own firm. No
+dashboards, no alerts to follow, no starting point except whatever the brief gives
+away.
 
 Each hunt gets written up in four parts: the brief, what actually happened in plain
 English, how the flags were found, and what was worth keeping.
@@ -36,12 +37,14 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 06 | [Meridian: The Gap in the Sweep](06-meridian/) | Web-app exploit → credential reuse → root → persistence the defence stack saw but never removed | 20 | 1,675 |
 | 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 | 4,190 |
 | 08 | [Silent Corridor: Nothing Was Wrong](08-silent-corridor/) | Proactive hunt, no alerts → stolen VPN login → domain-admin theft → directory database and defence IP exfiltrated by a malware-free, reset-proof intruder | 28 | 3,400 |
+| 09 | [EchoLeak: Nothing Was Hacked](09-echoleak/) | Poisoned email → indirect prompt injection → M365 Copilot reads and exfiltrates sensitive files through its own responses, with no account compromise and no malware | 17 | 1,600 |
 
 Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
 the whole time by its own automated defence stack, two intrusions run by a machine
 rather than a person, a ransomware crew that took an entire Windows domain overnight,
-and a state-sponsored actor found only by a proactive hunt because it tripped no
-alert at all. Almost nothing transfers between them at the table level — different
+a state-sponsored actor found only by a proactive hunt because it tripped no
+alert at all, and an AI assistant turned into the attacker by a document it was
+asked to read. Almost nothing transfers between them at the table level — different
 products, different schemas, different questions. The habits transfer.
 
 ---
@@ -120,3 +123,18 @@ a second, independent source in a different channel and forwarded off the host b
 the wipe. Recording the same thing in two places isn't redundancy, it's the game —
 and it is also why, against an operator who brings no malware and trips no alert,
 discovery is a separate budget from detection, and the one that actually pays.
+
+The newest hunt moved the attacker somewhere none of the earlier ones had put it:
+inside a trusted AI assistant. A document asked for nothing more than a summary, and
+the assistant, unable to separate the instructions hidden in the text from the
+request it had been given, searched the tenant and read sensitive files on the
+attacker's behalf. The identity log was spotless the whole time, because the attacker
+never needed the account. It borrowed the assistant's, which already held broad
+access, so detection that watches credentials saw nothing. The data then left through
+the assistant's own rendered response, encoded inside image links the client loaded
+automatically, past monitoring that was looking for malware and odd connections
+rather than a trusted reply. And the last question was an old habit in new clothes:
+the logs could prove which files the assistant read and that outbound links were
+built, but not the contents of those files or whether the bytes reached the far end.
+Scope and impact are different evidence bars, and the honest answer to what exactly
+left was that these logs couldn't say.
