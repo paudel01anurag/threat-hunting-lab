@@ -5,8 +5,9 @@ the Cyber Range community hunts. Each one is a live Microsoft Sentinel workspace
 full of realistic telemetry plus a question. The rest is log analysis.
 
 Everything here is KQL, against Microsoft Defender for Endpoint tables, custom
-Linux and cloud tables, an LLM agent's own reasoning log, and most recently the
-interaction audit of an AI assistant an attacker turned against its own firm. No
+Linux and cloud tables, an LLM agent's own reasoning log, the interaction audit of an AI assistant an
+attacker turned against its own firm, and most recently a CI/CD pipeline that
+delivered a backdoor to production without anyone touching it. No
 dashboards, no alerts to follow, no starting point except whatever the brief gives
 away.
 
@@ -38,13 +39,19 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 | 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 | 4,190 |
 | 08 | [Silent Corridor: Nothing Was Wrong](08-silent-corridor/) | Proactive hunt, no alerts → stolen VPN login → domain-admin theft → directory database and defence IP exfiltrated by a malware-free, reset-proof intruder | 28 | 3,400 |
 | 09 | [EchoLeak: Nothing Was Hacked](09-echoleak/) | Poisoned email → indirect prompt injection → M365 Copilot reads and exfiltrates sensitive files through its own responses, with no account compromise and no malware | 17 | 1,600 |
+| 10 | [QuartzFang: The Log That Lied](10-quartzfang/) | SSRF → root shell → database, registry and admin platform → encrypted exfiltration, executed by an AI agent whose own log invented some of its results | 28 | 2,850 |
+| 11 | [PHP2Shell: The Sensors Stayed Up](11-php2shell/) | PHP upload-handler exploit → header-driven webshell → database credential and hash theft → failed attempt to stop the monitoring → cron persistence in memory-backed storage | 18 | 1,750 |
+| 12 | [Wrong Shell: A Name That Didn't Belong](12-wrong-shell/) | Stolen password over exposed RDP → masqueraded C2 implant → hands-on discovery, failed privilege escalation, credential file theft → Run-key persistence | 30 | 2,275 |
+| 13 | [Ironspine: Verified and Poisoned](13-ironspine/) | Backdoored dependency → CI/CD runner → poisoned container image → production → credential harvest and database reconnaissance, with no human in the chain | 23 | 2,250 |
 
 Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
 the whole time by its own automated defence stack, two intrusions run by a machine
 rather than a person, a ransomware crew that took an entire Windows domain overnight,
 a state-sponsored actor found only by a proactive hunt because it tripped no
-alert at all, and an AI assistant turned into the attacker by a document it was
-asked to read. Almost nothing transfers between them at the table level — different
+alert at all, an AI assistant turned into the attacker by a document it was
+asked to read, a webshell that took its orders from a request header, a workstation
+entered with a stolen password while thousands of guesses failed around it, and a
+poisoned package that every integrity check passed. Almost nothing transfers between them at the table level — different
 products, different schemas, different questions. The habits transfer.
 
 ---
@@ -138,3 +145,26 @@ the logs could prove which files the assistant read and that outbound links were
 built, but not the contents of those files or whether the bytes reached the far end.
 Scope and impact are different evidence bars, and the honest answer to what exactly
 left was that these logs couldn't say.
+
+The four hunts after that kept returning to one question from different directions:
+what is this evidence actually able to show. An attacking agent's recovered log
+described two thefts that the systems on the receiving end had refused, alongside one
+that was real, so every line in it had to be tested against a source the agent didn't
+write. An empty result was a finding in one place and worthless in another, and the
+only way to tell was to check whether the sensor ever records the thing at all. No
+failed logons from an intruder's address meant something on a host logging thousands
+of failures. Two missing audit events meant nothing on a host that never collected
+them. A network column that was blank on every row couldn't support "no connections".
+
+Process telemetry turned out to have a consistent edge to it as well. It records what
+a program hands to another program and nothing of what it does itself. Compression
+showed up because an external tool was called. Encryption didn't, because it ran
+inside the interpreter. A file written by an implant left no command line, and a
+filter on an implant's direct children hid the real tools one level down. The effect
+was always in a different table from the instruction.
+
+And when every obvious field matched the legitimate traffic, history was what
+separated them. A destination first seen in the middle of an incident, a query that
+ran once against ones that ran a thousand times, a hostname that appeared in a single
+logon. None of those needs a list of known-bad indicators. They need a baseline, and
+the patience to build it before looking for the anomaly.
