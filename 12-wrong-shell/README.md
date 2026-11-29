@@ -1,6 +1,6 @@
 # Hunt 12 — Wrong Shell: A Name That Didn't Belong
 
-**30 flags · 2,275 points**
+**30 flags**
 
 Two reports reached the SOC on the same morning. An IT administrator had noticed a
 workstation making repeated web connections to a domain nobody recognised, and the

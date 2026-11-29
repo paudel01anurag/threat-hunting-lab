@@ -1,6 +1,6 @@
 # Hunt 03 — Signals Before the Noise
 
-**28 flags · 2,490 points**
+**28 flags**
 
 Nobody reported anything. No alert, no incident, no suspected breach. The
 investigation started because somebody reviewed an employee's social media, and it

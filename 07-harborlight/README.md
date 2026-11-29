@@ -1,6 +1,6 @@
 # Hunt 07 — Harborlight: Sixteen Hours
 
-**46 flags · 4,190 points**
+**46 flags**
 
 Staff at a small dental and insurance practice arrived one morning to find every
 machine locked and a ransom note in every folder. What looked like a sudden

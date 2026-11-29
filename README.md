@@ -28,21 +28,21 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 
 ## The hunts
 
-| # | Hunt | Scenario | Flags | Score |
+| # | Hunt | Scenario | Flags |
 |---|---|---|---|---|
-| 01 | [EmberForge: Source Leak](01-emberforge-source-leak/) | Phishing → domain compromise → source code theft | 40 | 4,475 |
-| 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 | 2,335 |
-| 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 | 2,490 |
-| 04 | [Flowforge: Seventeen Minutes](04-flowforge/) | Unauthenticated endpoint → credential theft → ransomware, run by an AI agent | 25 | 2,425 |
-| 05 | [TideGlass: Fifty-Two Minutes](05-tideglass/) | Notebook RCE → cloud metadata theft → bastion pivot → database exfiltration | 28 | 3,100 |
-| 06 | [Meridian: The Gap in the Sweep](06-meridian/) | Web-app exploit → credential reuse → root → persistence the defence stack saw but never removed | 20 | 1,675 |
-| 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 | 4,190 |
-| 08 | [Silent Corridor: Nothing Was Wrong](08-silent-corridor/) | Proactive hunt, no alerts → stolen VPN login → domain-admin theft → directory database and defence IP exfiltrated by a malware-free, reset-proof intruder | 28 | 3,400 |
-| 09 | [EchoLeak: Nothing Was Hacked](09-echoleak/) | Poisoned email → indirect prompt injection → M365 Copilot reads and exfiltrates sensitive files through its own responses, with no account compromise and no malware | 17 | 1,600 |
-| 10 | [QuartzFang: The Log That Lied](10-quartzfang/) | SSRF → root shell → database, registry and admin platform → encrypted exfiltration, executed by an AI agent whose own log invented some of its results | 28 | 2,850 |
-| 11 | [PHP2Shell: The Sensors Stayed Up](11-php2shell/) | PHP upload-handler exploit → header-driven webshell → database credential and hash theft → failed attempt to stop the monitoring → cron persistence in memory-backed storage | 18 | 1,750 |
-| 12 | [Wrong Shell: A Name That Didn't Belong](12-wrong-shell/) | Stolen password over exposed RDP → masqueraded C2 implant → hands-on discovery, failed privilege escalation, credential file theft → Run-key persistence | 30 | 2,275 |
-| 13 | [Ironspine: Verified and Poisoned](13-ironspine/) | Backdoored dependency → CI/CD runner → poisoned container image → production → credential harvest and database reconnaissance, with no human in the chain | 23 | 2,250 |
+| 01 | [EmberForge: Source Leak](01-emberforge-source-leak/) | Phishing → domain compromise → source code theft | 40 |
+| 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 |
+| 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 |
+| 04 | [Flowforge: Seventeen Minutes](04-flowforge/) | Unauthenticated endpoint → credential theft → ransomware, run by an AI agent | 25 |
+| 05 | [TideGlass: Fifty-Two Minutes](05-tideglass/) | Notebook RCE → cloud metadata theft → bastion pivot → database exfiltration | 28 |
+| 06 | [Meridian: The Gap in the Sweep](06-meridian/) | Web-app exploit → credential reuse → root → persistence the defence stack saw but never removed | 20 |
+| 07 | [Harborlight: Sixteen Hours](07-harborlight/) | Phishing → an over-privileged account → full domain compromise → double-extortion ransomware | 46 |
+| 08 | [Silent Corridor: Nothing Was Wrong](08-silent-corridor/) | Proactive hunt, no alerts → stolen VPN login → domain-admin theft → directory database and defence IP exfiltrated by a malware-free, reset-proof intruder | 28 |
+| 09 | [EchoLeak: Nothing Was Hacked](09-echoleak/) | Poisoned email → indirect prompt injection → M365 Copilot reads and exfiltrates sensitive files through its own responses, with no account compromise and no malware | 17 |
+| 10 | [QuartzFang: The Log That Lied](10-quartzfang/) | SSRF → root shell → database, registry and admin platform → encrypted exfiltration, executed by an AI agent whose own log invented some of its results | 28 |
+| 11 | [PHP2Shell: The Sensors Stayed Up](11-php2shell/) | PHP upload-handler exploit → header-driven webshell → database credential and hash theft → failed attempt to stop the monitoring → cron persistence in memory-backed storage | 18 |
+| 12 | [Wrong Shell: A Name That Didn't Belong](12-wrong-shell/) | Stolen password over exposed RDP → masqueraded C2 implant → hands-on discovery, failed privilege escalation, credential file theft → Run-key persistence | 30 |
+| 13 | [Ironspine: Verified and Poisoned](13-ironspine/) | Backdoored dependency → CI/CD runner → poisoned container image → production → credential harvest and database reconnaissance, with no human in the chain | 23 |
 
 Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
 the whole time by its own automated defence stack, two intrusions run by a machine

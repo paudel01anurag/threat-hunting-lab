@@ -1,6 +1,6 @@
 # Hunt 01 — EmberForge: Source Leak
 
-**40 flags · 4,475 points**
+**40 flags**
 
 A game development studio. One employee opens a file. Three and a quarter hours
 later the attacker owns the domain and the source code is sitting on a consumer

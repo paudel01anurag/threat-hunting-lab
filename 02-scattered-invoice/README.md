@@ -1,6 +1,6 @@
 # Hunt 02 — Scattered Invoice
 
-**30 flags · 2,335 points**
+**30 flags**
 
 A finance employee taps "Approve" on his phone to make it stop buzzing.
 Twenty-five minutes later a colleague has been asked to send £24,500 to the wrong

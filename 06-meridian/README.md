@@ -1,6 +1,6 @@
 # Hunt 06 — Meridian: The Gap in the Sweep
 
-**20 flags · 1,675 points**
+**20 flags**
 
 A patient portal was broken into, rooted and emptied of its database in under three
 hours. An automated defence stack watched the whole thing happen. It caught the

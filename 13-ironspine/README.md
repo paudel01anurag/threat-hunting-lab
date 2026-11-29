@@ -1,6 +1,6 @@
 # Hunt 13 — Ironspine: Verified and Poisoned
 
-**23 flags · 2,250 points**
+**23 flags**
 
 A process monitor on a production API server caught a CPU and memory spike during
 application start-up, an outbound connection to an address missing from the proxy

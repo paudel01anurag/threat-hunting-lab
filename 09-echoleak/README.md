@@ -1,6 +1,6 @@
 # Hunt 09 — EchoLeak: Nothing Was Hacked
 
-**17 flags · 1,600 points**
+**17 flags**
 
 An analytics rule flagged a financial analyst reading five sensitive files she had
 never opened before, all five in six seconds. Her account was never compromised. No

@@ -1,6 +1,6 @@
 # Hunt 04 — Flowforge: Seventeen Minutes
 
-**25 flags · 2,425 points**
+**25 flags**
 
 An AI company, a ransom note in a database, and an attacker that turned out not to
 be a person at all. This was the first live community hunt in the series rather
@@ -154,7 +154,7 @@ The same trap immediately followed: the file-event table appeared to show nothin
 written on the entry host, but that table held six rows in total and none from that
 host at all.
 
-The third became a scored question worth 150 points, and full credit went to saying
+The third became a question in its own right, and full credit went to saying
 plainly that it could not be answered. The container runtime had logged a request
 and discarded the response, so what the attacker saw through that socket is not
 recoverable. Naming the gap scored; inventing a plausible detail would have scored

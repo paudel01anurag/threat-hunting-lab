@@ -1,6 +1,6 @@
 # Hunt 08 — Silent Corridor: Nothing Was Wrong
 
-**28 flags · 3,400 points**
+**28 flags**
 
 No alarm had sounded. No antivirus had flagged a file, no analyst had opened a
 ticket. By every automated measure a defence contractor's network was healthy. The

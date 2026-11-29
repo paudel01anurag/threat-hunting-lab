@@ -1,6 +1,6 @@
 # Hunt 05 — TideGlass: Fifty-Two Minutes
 
-**28 flags · 3,100 points**
+**28 flags**
 
 A notebook server answered one request it should never have answered. Fifty-two
 minutes later, millions of customer records had left the company. The operator

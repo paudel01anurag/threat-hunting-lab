@@ -1,6 +1,6 @@
 # Hunt 10 — QuartzFang: The Log That Lied
 
-**28 flags · 2,850 points**
+**28 flags**
 
 An analytics rule fired on a semiconductor firm's design portal. Two requests had hit
 its document preview feature seconds apart, one rejected and one accepted, and a

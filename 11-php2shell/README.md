@@ -1,6 +1,6 @@
 # Hunt 11 — PHP2Shell: The Sensors Stayed Up
 
-**18 flags · 1,750 points**
+**18 flags**
 
 A cluster of audit alerts came off a medical group's public web server: the web
 service account had written a file into its own document root. That account serves
