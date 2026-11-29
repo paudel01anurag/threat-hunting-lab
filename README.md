@@ -29,7 +29,7 @@ Hostnames, addresses and domains mentioned are simulated lab infrastructure.
 ## The hunts
 
 | # | Hunt | Scenario | Flags |
-|---|---|---|---|---|
+|---|---|---|---|
 | 01 | [EmberForge: Source Leak](01-emberforge-source-leak/) | Phishing → domain compromise → source code theft | 40 |
 | 02 | [Scattered Invoice](02-scattered-invoice/) | MFA fatigue → business email compromise → wire fraud | 30 |
 | 03 | [Signals Before the Noise](03-signals-before-the-noise/) | Exposed RDP → malware hidden inside a legitimate service | 28 |
