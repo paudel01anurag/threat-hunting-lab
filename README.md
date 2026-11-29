@@ -16,16 +16,6 @@ English, how the flags were found, and what was worth keeping.
 
 ---
 
-## No answers here
-
-The hunts are still live and the rules say not to share answers, so these are
-write-ups of method rather than solutions. Nothing here will spoil a hunt for
-anyone working through it.
-
-Hostnames, addresses and domains mentioned are simulated lab infrastructure.
-
----
-
 ## The hunts
 
 | # | Hunt | Scenario | Flags |
