@@ -6,8 +6,9 @@ full of realistic telemetry plus a question. The rest is log analysis.
 
 Everything here is KQL, against Microsoft Defender for Endpoint tables, custom
 Linux and cloud tables, an LLM agent's own reasoning log, the interaction audit of an AI assistant an
-attacker turned against its own firm, and most recently a CI/CD pipeline that
-delivered a backdoor to production without anyone touching it. No
+attacker turned against its own firm, a CI/CD pipeline that
+delivered a backdoor to production without anyone touching it, and most recently an
+AI agent builder left facing the internet two patch versions behind. No
 dashboards, no alerts to follow, no starting point except whatever the brief gives
 away.
 
@@ -33,6 +34,7 @@ English, how the flags were found, and what was worth keeping.
 | 11 | [PHP2Shell: The Sensors Stayed Up](11-php2shell/) | PHP upload-handler exploit → header-driven webshell → database credential and hash theft → failed attempt to stop the monitoring → cron persistence in memory-backed storage | 18 |
 | 12 | [Wrong Shell: A Name That Didn't Belong](12-wrong-shell/) | Stolen password over exposed RDP → masqueraded C2 implant → hands-on discovery, failed privilege escalation, credential file theft → Run-key persistence | 30 |
 | 13 | [Ironspine: Verified and Poisoned](13-ironspine/) | Backdoored dependency → CI/CD runner → poisoned container image → production → credential harvest and database reconnaissance, with no human in the chain | 23 |
+| 14 | [Larkfield: The Alerts Fired All Night](14-larkfield/) | Internet-facing AI agent builder → account takeover → code execution → database and cloud key theft → client documents read out of blob storage, while every alert fired into an empty queue | 31 |
 
 Endpoint malware, cloud identity fraud, an externally-facing web compromise watched
 the whole time by its own automated defence stack, two intrusions run by a machine
@@ -40,8 +42,9 @@ rather than a person, a ransomware crew that took an entire Windows domain overn
 a state-sponsored actor found only by a proactive hunt because it tripped no
 alert at all, an AI assistant turned into the attacker by a document it was
 asked to read, a webshell that took its orders from a request header, a workstation
-entered with a stolen password while thousands of guesses failed around it, and a
-poisoned package that every integrity check passed. Almost nothing transfers between them at the table level — different
+entered with a stolen password while thousands of guesses failed around it, a
+poisoned package that every integrity check passed, and an AI platform whose alerts
+fired all night into a queue nobody was reading. Almost nothing transfers between them at the table level — different
 products, different schemas, different questions. The habits transfer.
 
 ---
@@ -158,3 +161,20 @@ separated them. A destination first seen in the middle of an incident, a query t
 ran once against ones that ran a thousand times, a hostname that appeared in a single
 logon. None of those needs a list of known-bad indicators. They need a baseline, and
 the patience to build it before looking for the anomaly.
+
+The latest hunt put the lesson about briefs the other way round. A window in a brief
+describes the investigation, not the intrusion. A beacon measured inside the stated
+seven hours looked like it stopped before lunch on the second day, and re-running the
+same count across everything available showed it still going two days later. The
+query had been bounded by the question rather than by the data, and a bound like that
+returns a complete-looking answer with no sign that anything is missing.
+
+That hunt also sharpened what a detection is worth. Seventeen rules fired sixty-three
+times during the intrusion, into a queue nobody was reading, which is the same outcome
+as having written none of them. Adding coverage to an environment in that state is
+effort spent on the half of the problem that already worked. The useful habit that came
+out of it is smaller and more practical: any rule that gets proposed should be run
+against the real data before it is written down. One proposed here matched the
+executable path for a command that happens to be a shell script on that distribution,
+so it returned nothing and would have sat in a report looking like a control. A rule
+that cannot fire and an environment with nothing to find produce identical results.
